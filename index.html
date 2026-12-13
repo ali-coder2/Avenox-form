@@ -111,7 +111,8 @@ footer{padding:36px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 </div>
 
 <script>
-const ENDPOINT = "/api/waitlist"; // kendi sunucuna göre değiştir
+// Apps Script web uygulaması adresini buraya yapıştır (…/exec ile biter)
+const ENDPOINT = "BURAYA_APPS_SCRIPT_ADRESINI_YAPIŞTIR";
 const f = document.getElementById("f"), msg = document.getElementById("msg");
 f.addEventListener("submit", async e => {
   e.preventDefault();
@@ -122,9 +123,9 @@ f.addEventListener("submit", async e => {
   }
   const btn = f.querySelector("button"); btn.disabled = true;
   try {
-    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({email, bots: f.bots.value, website: f.website.value})});
-    if (!r.ok) throw new Error();
+    // no-cors: Apps Script yanıtı okunamaz, ağ hatası olmazsa başarılı sayılır
+    await fetch(ENDPOINT, {method:"POST", mode:"no-cors",
+      body: new URLSearchParams({email, bots: f.bots.value, website: f.website.value})});
     msg.textContent = "Listeye eklendin. Ürün açılınca sana yazacağız."; msg.classList.add("ok"); f.reset();
   } catch (_) {
     msg.textContent = "Kayıt şu an yapılamadı. Biraz sonra tekrar dene."; msg.classList.add("err");
