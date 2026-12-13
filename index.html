@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avenox – Botunu 7/24 çalıştır, TL ile öde</title>
+<meta name="description" content="Telegram botunu ve Python uygulamanı GitHub’dan bağla, 7/24 çalıştır. TL ile ödeme, Türkçe destek. Bekleme listesine katıl.">
+<style>
+:root{--ink:#0d1b2a;--mute:#51606f;--paper:#f5f8fb;--line:#d5dee8;--blue:#1d8fe1;--blue-d:#0f6fb8;--log:#0d1b2a;--ok:#5fd38d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header{padding:22px 0;font-weight:800;font-size:20px;letter-spacing:-.02em}
+header span{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:34px 0 64px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
+.lead{color:var(--mute);margin:0 0 26px;max-width:46ch}
+form{display:flex;flex-wrap:wrap;gap:10px;max-width:480px}
+input[type=email],select{flex:1 1 220px;min-width:0;padding:14px 15px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+select{flex:1 1 100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{padding:14px 22px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:var(--blue-d)}
+button:disabled{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px}
+.msg{flex:1 1 100%;margin:4px 0 0;min-height:1.6em;font-size:15px}
+.msg.ok{color:#0b7a3e}.msg.err{color:#b3261e}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+.term{background:var(--log);color:#cfe3f5;border-radius:14px;padding:18px 20px;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:0 18px 40px -18px rgba(13,27,42,.55);overflow-x:auto}
+.term .bar{color:#6d8399;margin-bottom:8px}
+.term p{margin:0;white-space:nowrap}
+.term .ok{color:var(--ok)}
+.term .dim{color:#7f95a9}
+.term p{opacity:0;animation:in .01s forwards}
+.term p:nth-of-type(1){animation-delay:.2s}.term p:nth-of-type(2){animation-delay:.9s}.term p:nth-of-type(3){animation-delay:1.6s}.term p:nth-of-type(4){animation-delay:2.3s}.term p:nth-of-type(5){animation-delay:3s}
+@keyframes in{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.term p{animation:none;opacity:1}}
+section{padding:54px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;letter-spacing:-.02em;margin:0 0 22px}
+.why{display:grid;gap:0}
+.why div{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.why div:last-child{border-bottom:0}
+.why b{font-size:18px}.why span{color:var(--mute)}
+table{width:100%;border-collapse:collapse;max-width:720px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:last-child{font-weight:700;white-space:nowrap}
+.small{color:var(--mute);font-size:14px;margin-top:14px;max-width:62ch}
+footer{padding:36px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.hero{grid-template-columns:1fr;gap:30px;padding-bottom:44px}.why div{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>Aven<span>ox</span></header>
+
+<main>
+<div class="hero">
+<div>
+<h1>Botun uyumasın. Sen de sunucuyla uğraşma.</h1>
+<p class="lead">Telegram botunu veya Python uygulamanı GitHub’dan bağla, 7/24 çalışsın. TL ile öde, takılırsan Türkçe destek al.</p>
+<form id="f" novalidate>
+<input type="email" name="email" placeholder="E-posta adresin" autocomplete="email" required aria-label="E-posta adresi">
+<button type="submit">Listeye katıl</button>
+<select name="bots" aria-label="Kaç botun var?">
+<option value="">Kaç botun var? (isteğe bağlı)</option>
+<option>Henüz yok, yapacağım</option>
+<option>1</option><option>2–5</option><option>6 ve üzeri</option>
+</select>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="msg" id="msg" role="status"></p>
+</form>
+<p class="note">Spam yok. Ürün açılınca tek bir e-posta gelir.</p>
+</div>
+
+<div class="term" aria-label="Örnek deploy çıktısı">
+<div class="bar">avenox deploy</div>
+<p><span class="dim">$</span> repo bağlandı: ali/siparis-botu</p>
+<p>requirements.txt okundu</p>
+<p>container başlatıldı <span class="dim">(128 MB)</span></p>
+<p class="ok">✓ bot çalışıyor</p>
+<p class="dim">log: /start komutu alındı</p>
+</div>
+</div>
+
+<section>
+<h2>Neden Avenox?</h2>
+<div class="why">
+<div><b>7/24 açık</b><span>Ücretsiz hostlar botu uyutur. Avenox’ta bot çökerse kendiliğinden yeniden başlar.</span></div>
+<div><b>TL ve fatura</b><span>Dolar kartı gerekmez. Müşterin için de faturalı ödeme yaparsın.</span></div>
+<div><b>Sunucu bilgisi gerekmez</b><span>Linux kurulumu, güncelleme ve güvenlik ayarı yok. Repo bağla, ortam değişkenlerini gir, deploy et.</span></div>
+<div><b>Türkçe destek</b><span>Sorunu Türkçe anlat, Türkçe cevap al.</span></div>
+</div>
+</section>
+
+<section>
+<h2>Fiyatlar (başlangıç)</h2>
+<table>
+<tr><th>Plan</th><th>İçerik</th><th>Aylık</th></tr>
+<tr><td>Statik site</td><td>2 site, avenox alt alan adı</td><td>Ücretsiz</td></tr>
+<tr><td>Başlangıç</td><td>1 bot, 128 MB RAM, 1 GB disk</td><td>99 ₺</td></tr>
+<tr><td>Standart</td><td>3 bot, 256 MB RAM, 2 GB disk</td><td>149 ₺</td></tr>
+<tr><td>Pro</td><td>10 bot, 512 MB RAM, 5 GB disk, öncelikli destek</td><td>299 ₺</td></tr>
+</table>
+<p class="small">Bot hostingi 7 gün ücretsiz denenir. Fiyatlar başlangıç fiyatıdır, açılışa kadar değişebilir. Bekleme listesindekiler ilk haberi alır.</p>
+</section>
+</main>
+
+<footer>© Avenox · Türkiye’de geliştirici için geliştirici tarafından</footer>
+</div>
+
+<script>
+const ENDPOINT = "/api/waitlist"; // kendi sunucuna göre değiştir
+const f = document.getElementById("f"), msg = document.getElementById("msg");
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = f.email.value.trim();
+  msg.className = "msg";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    msg.textContent = "Geçerli bir e-posta adresi gir."; msg.classList.add("err"); return;
+  }
+  const btn = f.querySelector("button"); btn.disabled = true;
+  try {
+    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({email, bots: f.bots.value, website: f.website.value})});
+    if (!r.ok) throw new Error();
+    msg.textContent = "Listeye eklendin. Ürün açılınca sana yazacağız."; msg.classList.add("ok"); f.reset();
+  } catch (_) {
+    msg.textContent = "Kayıt şu an yapılamadı. Biraz sonra tekrar dene."; msg.classList.add("err");
+  }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
